@@ -17,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.camacraft.camafy.compat.scale.EntityScale;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -192,12 +193,13 @@ public final class ServerThrowManager
 
         float power = NetValidate.finiteClamp(msg.power(), 0.0F, 1.0F);
         double flickBonus = 1.0D + cfg.flickSpeedBonus.get() * flickMagnitude;
-        double powerMultiplier = ThrowMath.powerMultiplier(power) * flickBonus;
+        double might = ThrowMath.strengthMultiplier(player);
+        double powerMultiplier = ThrowMath.powerMultiplier(power) * flickBonus * might;
         boolean inherit = cfg.inheritShooterMotion.get();
 
         switch (mode) {
             case ITEM -> throwItem(player, s, hand, dir, powerMultiplier, power, inherit);
-            case DROP -> throwDrop(player, s, dir, power, flickBonus, msg.fullStack());
+            case DROP -> throwDrop(player, s, dir, power, flickBonus * might, msg.fullStack());
             case CAUGHT -> CatchManager.throwHeld(player, dir, powerMultiplier, inherit);
         }
     }
@@ -222,7 +224,7 @@ public final class ServerThrowManager
         Vec3 dir = AimScatter.scatter(
                 ThrowMath.direction(player.getYRot(), ThrowMath.clampPitch(player.getXRot())),
                 player.getRandom(), ThrowMath.inaccuracyDegrees(ThrowMath.focus(0.0D)));
-        throwItem(player, session(player), hand, dir, ThrowMath.powerMultiplier(0.0F), 0.0F,
+        throwItem(player, session(player), hand, dir, ThrowMath.powerMultiplier(0.0F) * ThrowMath.strengthMultiplier(player), 0.0F,
                 cfg.inheritShooterMotion.get());
     }
 
@@ -295,7 +297,8 @@ public final class ServerThrowManager
             ItemEntity entity = player.drop(removed, true);
             if (entity != null && !s.applied) {
                 // An ItemTossEvent listener swapped the entity: apply the fling after the fact.
-                entity.setDeltaMovement(dir.scale(speed));
+                // Pehkui moves a resized item by its motion scale's share of deltaMovement
+                entity.setDeltaMovement(EntityScale.velocityFor(entity, dir.scale(speed)));
                 entity.hasImpulse = true;
             }
         } finally {
@@ -328,7 +331,7 @@ public final class ServerThrowManager
             if (entity instanceof ItemEntity item && pending.absoluteSpeed() > 0.0D) {
                 boolean ours = item.getOwner() == player || item.distanceToSqr(player) < 4.0D;
                 if (!ours) continue;
-                item.setDeltaMovement(pending.dir().scale(pending.absoluteSpeed()));
+                item.setDeltaMovement(EntityScale.velocityFor(item, pending.dir().scale(pending.absoluteSpeed())));
                 s.applied = true;
                 return;
             }
@@ -341,8 +344,11 @@ public final class ServerThrowManager
      */
     private static void applyProjectile(Projectile projectile, ServerPlayer player, PendingThrow pending)
     {
-        Vec3 velocity = projectile.getDeltaMovement();
-        Vec3 shooter = player.getDeltaMovement();
+        // In real blocks per tick: Pehkui moves a resized projectile by its motion scale's share of deltaMovement and
+        // divides the power of every shoot() by it, so the speed it was given is read back at real size and handed
+        // to shoot() as that (a giant's throw was divided twice, a tiny one's multiplied twice).
+        Vec3 velocity = EntityScale.realVelocity(projectile, projectile.getDeltaMovement());
+        Vec3 shooter = EntityScale.realVelocity(player, player.getDeltaMovement());
         Vec3 shooterAdj = new Vec3(shooter.x, player.onGround() ? 0.0D : shooter.y, shooter.z);
         double raw = velocity.length();
         double minusShooter = velocity.subtract(shooterAdj).length();
@@ -352,7 +358,7 @@ public final class ServerThrowManager
         Vec3 dir = pending.dir();
         projectile.shoot(dir.x, dir.y, dir.z, (float) speed, 0.0F);
         if (pending.inheritMotion()) {
-            projectile.setDeltaMovement(projectile.getDeltaMovement().add(shooterAdj));
+            projectile.setDeltaMovement(projectile.getDeltaMovement().add(EntityScale.velocityFor(projectile, shooterAdj)));
         }
         // A projectile that drives itself at its own speed is carried further along instead (judged on its first tick).
         ProjectileDrives.watch(projectile, base, speed);

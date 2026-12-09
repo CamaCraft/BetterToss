@@ -3,7 +3,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] (1.0.2)
+## [1.0.4] - 2026-12-09
+
+### Added
+- Strength and Weakness change how hard a player throws (2026-12-08). Each level of Strength adds 15% to the throw speed of charged throws, tapped throws, re-thrown catches and flung items and stacks; each level of Weakness takes 15% off. The multiplier stays between 0.5 and 1.6. The server decides it from the thrower's effects; no packet changed. The effect was chosen over the attack damage attribute because other gear and mods move the attribute for reasons that have nothing to do with throwing. Config (server): `strengthEnabled`, `strengthPerLevel`, `strengthMinMultiplier`, `strengthMaxMultiplier`.
+
+## [1.0.3] - 2026-12-08
+
+### Fixed
+- Throws and drops by a body Pehkui resized (2026-12-08; reported: throwing and dropping items did not work right when giant). Pehkui moves a resized item or projectile by its motion scale's share of `deltaMovement` and divides every `shoot()` power by it: the charge-throw handed the already divided speed to `shoot()` again (a giant's throw was divided twice, a tiny one's multiplied twice), the dropped item's fling and the shooter's inherited motion were set unconverted, and a caught projectile was put back and re-thrown from fixed offsets. All now go through Camafy's `EntityScale` (real speeds in, `deltaMovement` out), the re-throw offsets follow the body's size, and the speed-holding projectile drive (`ProjectileDrives`) reads real speeds. Normal-size throws are unchanged.
+
+## [1.0.2] - 2026-11-21
 
 ### Added
 - Projectiles that hold their own speed are charge-thrown too (2026-11-21; reported: a throwing disc could not be charged with Better Toss). Two things stood in the way. The disc is a sword-like item (one to a stack, with durability) whose right-click throws a thrown-item projectile at once; the start-up scan's second pass left it out as "a thing that shoots, not a thing thrown" (only the entity type's default item, the iron disc, was found by the first pass, and the others were learned one by one after a first, uncharged throw). And the disc entity sets its velocity back to its tier's speed on every tick, flies level for a set number of ticks and comes back to the hand, so even a charged launch was the item's own one tick later.
@@ -13,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - A full bar throws a little less far: `maxPowerMultiplier` 1.6 -> 1.5 (a lob's range goes with the square of its speed, so about an eighth less range at a full charge; the empty bar and the Q fling are unchanged). The server config now carries a `configVersion`, and a world's file still holding the old default is moved to the new one as it loads (a value somebody changed is left alone), as the client config has done since 1.0.0.
 
-## [Unreleased] (1.0.1)
+## [1.0.1] - 2026-11-15
 
 ### Added
 - Thrown items that no entity type names are charge-thrown from the first throw (2026-11-14; reported: the rocks of Spelunker's Charm, Spelunkery's pebbles and its glowsticks were not). Three kinds of item got past the start-up scan, which asks every thrown-item projectile type which item it shows: a block item that is thrown instead of placed (the glowsticks and Mineomite: block items were left out as blocks), many items sharing one projectile type (seven pebbles, seventeen glowsticks: a type shows one of them), and a projectile that is an arrow underneath (the rocks, as every MCreator "ranged item": not a thrown-item projectile at all). The scan now has a second pass (`server.UseAnalysis`, server config `scanItemUses`, on): it reads the right-click code of every modded item's class, the class files as data with nothing loaded or run, and follows it through the mod's own methods and lambdas (six calls deep, 400 methods at most) to see whether it makes a projectile. Such an item is taken when it is a thing thrown and not a thing that shoots: it stacks, has no durability, is not food and is not held or drawn. A projectile that is a firework rocket is a boost, not a throw (Alex's Mobs' enderiophage rocket). The log line of the scan lists what was found and what was not taken and why; the `not_throwable` tag and `throwableBlacklist` still win.

@@ -85,4 +85,19 @@ public final class ThrowMath
         heft = Math.pow(heft, cfg.stackWeightCurve.get());
         return Mth.lerp(heft, 1.0D, cfg.fullStackSpeedMultiplier.get());
     }
+
+    /** Throw speed multiplier from the thrower's Strength (more) and Weakness (less), per effect level, within the configured bounds. */
+    public static double strengthMultiplier(net.minecraft.world.entity.LivingEntity thrower)
+    {
+        BTConfig.Server cfg = BTConfig.SERVER;
+        if (!cfg.strengthEnabled.get()) return 1.0D;
+        int levels = 0;
+        net.minecraft.world.effect.MobEffectInstance up = thrower.getEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST);
+        if (up != null) levels += up.getAmplifier() + 1;
+        net.minecraft.world.effect.MobEffectInstance down = thrower.getEffect(net.minecraft.world.effect.MobEffects.WEAKNESS);
+        if (down != null) levels -= down.getAmplifier() + 1;
+        if (levels == 0) return 1.0D;
+        return Mth.clamp(1.0D + cfg.strengthPerLevel.get() * levels,
+                cfg.strengthMinMultiplier.get(), cfg.strengthMaxMultiplier.get());
+    }
 }

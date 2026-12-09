@@ -109,6 +109,10 @@ public class BTConfig
         public final ForgeConfigSpec.IntValue stackWeightReference;
         public final ForgeConfigSpec.DoubleValue fullStackSpeedMultiplier;
         public final ForgeConfigSpec.DoubleValue stackWeightCurve;
+        public final ForgeConfigSpec.BooleanValue strengthEnabled;
+        public final ForgeConfigSpec.DoubleValue strengthPerLevel;
+        public final ForgeConfigSpec.DoubleValue strengthMinMultiplier;
+        public final ForgeConfigSpec.DoubleValue strengthMaxMultiplier;
 
         public final ForgeConfigSpec.BooleanValue catchEnabled;
         public final ForgeConfigSpec.DoubleValue catchRadius;
@@ -219,6 +223,14 @@ public class BTConfig
                     .defineInRange("fullStackSpeedMultiplier", 0.35D, 0.05D, 1.0D);
             stackWeightCurve = b.comment("Shape of the penalty between one item and a full stack. 1 = linear; below 1 small stacks already feel heavy; above 1 only big stacks do.")
                     .defineInRange("stackWeightCurve", 1.0D, 0.25D, 4.0D);
+            strengthEnabled = b.comment("The Strength and Weakness effects change how hard a player throws: charged throws, taps, re-thrown catches and flung items and stacks.")
+                    .define("strengthEnabled", true);
+            strengthPerLevel = b.comment("Throw speed gained per level of Strength (Strength I = 1 level) and lost per level of Weakness. 0.15 = 15%.")
+                    .defineInRange("strengthPerLevel", 0.15D, 0.0D, 1.0D);
+            strengthMinMultiplier = b.comment("The lowest throw speed multiplier Weakness can bring.")
+                    .defineInRange("strengthMinMultiplier", 0.5D, 0.1D, 1.0D);
+            strengthMaxMultiplier = b.comment("The highest throw speed multiplier Strength can bring.")
+                    .defineInRange("strengthMaxMultiplier", 1.6D, 1.0D, 4.0D);
             b.pop();
 
             b.push("catch");

@@ -1,5 +1,6 @@
 package net.camacraft.bettertoss;
 
+import net.camacraft.camafy.compat.scale.EntityScale;
 import net.camacraft.bettertoss.network.BTNet;
 import net.camacraft.bettertoss.network.DriveSyncMessage;
 import net.minecraft.resources.ResourceKey;
@@ -159,7 +160,7 @@ public final class ProjectileDrives
             }
             it.remove();
             if (entity.isRemoved()) continue;
-            double speed = entity.getDeltaMovement().length();
+            double speed = entity.getDeltaMovement().length() * EntityScale.motion(entity); // real blocks a tick
             if (Math.abs(speed - w.ownSpeed()) > w.ownSpeed() * OWN_SPEED_TOLERANCE) continue; // kept what it was given
             double push = w.givenSpeed() - w.ownSpeed();
             SERVER.put(entity.getId(), new Drive(dimension, push, w.ownSpeed()));
@@ -201,7 +202,7 @@ public final class ProjectileDrives
     private static boolean push(Level level, Entity entity, Drive drive, boolean server)
     {
         Vec3 velocity = entity.getDeltaMovement();
-        double speed = velocity.length();
+        double speed = velocity.length() * EntityScale.motion(entity); // real blocks a tick (Pehkui)
         if (entity.noPhysics || speed < 1.0E-2D) return false;
         // the server knows the projectile's own speed; a client takes the server's word and only mirrors the push
         if (server && Math.abs(speed - drive.ownSpeed) > drive.ownSpeed * 0.10D) return false;

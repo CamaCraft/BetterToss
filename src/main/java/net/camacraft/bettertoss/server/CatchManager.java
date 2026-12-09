@@ -1,5 +1,6 @@
 package net.camacraft.bettertoss.server;
 
+import net.camacraft.camafy.compat.scale.EntityScale;
 import net.camacraft.bettertoss.BTConfig;
 import net.camacraft.bettertoss.BetterTossMod;
 import net.camacraft.bettertoss.Catchables;
@@ -211,14 +212,15 @@ public final class CatchManager
             clear(player);
             return;
         }
-        projectile.moveTo(player.getX(), player.getEyeY() - 0.1D, player.getZ(), player.getYRot(), player.getXRot());
+        projectile.moveTo(player.getX(), player.getEyeY() - 0.1D * EntityScale.heightFactor(player), player.getZ(), player.getYRot(), player.getXRot());
         projectile.setOwner(player);
         restoreItem(projectile, held);
         double speed = held.baseSpeed * speedMultiplier * BTConfig.SERVER.rethrowSpeedMultiplier.get();
         projectile.shoot(dir.x, dir.y, dir.z, (float) speed, 0.0F);
         if (inheritMotion) {
-            Vec3 v = player.getDeltaMovement();
-            projectile.setDeltaMovement(projectile.getDeltaMovement().add(v.x, player.onGround() ? 0.0D : v.y, v.z));
+            Vec3 v = EntityScale.realVelocity(player, player.getDeltaMovement());
+            projectile.setDeltaMovement(projectile.getDeltaMovement().add(
+                    EntityScale.velocityFor(projectile, new Vec3(v.x, player.onGround() ? 0.0D : v.y, v.z))));
         }
         clear(player);
         level.addFreshEntity(projectile);
@@ -235,7 +237,7 @@ public final class CatchManager
         Optional<Entity> created = EntityType.create(held.nbt.copy(), level);
         clear(player);
         if (created.isEmpty() || !(created.get() instanceof Projectile projectile)) return;
-        projectile.moveTo(player.getX(), player.getEyeY() - 0.3D, player.getZ(), player.getYRot(), 0.0F);
+        projectile.moveTo(player.getX(), player.getEyeY() - 0.3D * EntityScale.heightFactor(player), player.getZ(), player.getYRot(), 0.0F);
         projectile.setOwner(player);
         restoreItem(projectile, held);
         projectile.setDeltaMovement(Vec3.ZERO);
