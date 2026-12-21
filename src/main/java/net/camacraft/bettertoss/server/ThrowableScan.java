@@ -40,7 +40,8 @@ import java.util.Set;
  *
  * <p>A thrown item is a {@link ThrowableItemProjectile} that shows the item it was (a snowball, an XP
  * bottle, IceCaves' ice ball). So every entity type of the misc category (where projectiles live) is
- * created once in the overworld, never added to it, and when it is such a projectile the item it shows
+ * created once in the overworld, never added to it and ended without its own removal code ({@link #dispose}),
+ * and when it is such a projectile the item it shows
  * by default is a candidate. The candidate is accepted when it is plainly an item thrown by hand: not a
  * block, not food, nothing held or drawn ({@link UseAnim#NONE}, no use duration), and its own class (or
  * one between it and {@link Item}) overrides {@code use(Level, Player, InteractionHand)}, so a right-click
@@ -113,12 +114,12 @@ public final class ThrowableScan
             try {
                 Entity entity = type.create(level);
                 if (!(entity instanceof ThrowableItemProjectile projectile)) {
-                    if (entity != null) entity.discard();
+                    dispose(entity);
                     continue;
                 }
                 projectiles++;
                 item = projectile.getItem().getItem();
-                entity.discard();
+                dispose(entity);
             } catch (Throwable t) {
                 failed++;
                 continue;
@@ -144,6 +145,25 @@ public final class ThrowableScan
                 types, projectiles, byType, known.size(), known, rejected.size(), rejected, failed, typesMs, uses, foundIds());
         BetterTossMod.LOGGER.info("Better Toss: {}", summary);
         return found;
+    }
+
+    /**
+     * Ends an entity that was only made to be looked at and never joined a world. Never {@code discard()}: that runs
+     * the entity's own {@code remove}, and a mod's entity may drop what it was placed from there, whatever the reason
+     * (SecurityCraft's sentry pops a sentry item, Simple Radio's wire a copper wire). With one of each made at 0, 0, 0
+     * of the overworld at every start, a sentry and a wire lay there after it, and in a flat world that point is in
+     * the air above the spawn: they fell from the sky. The entity is marked removed without its own code, and its
+     * capabilities are let go as the game's {@code remove} would.
+     */
+    static void dispose(Entity entity)
+    {
+        if (entity == null) return;
+        try {
+            entity.setRemoved(Entity.RemovalReason.DISCARDED);
+            entity.invalidateCaps();
+        } catch (Throwable t) {
+            // never part of a world: nothing holds it, the collector takes it
+        }
     }
 
     private static final String FIREWORK = "net/minecraft/world/entity/projectile/FireworkRocketEntity";

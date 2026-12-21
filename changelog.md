@@ -3,6 +3,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.5] - 2026-12-19
+
+### Fixed
+- A sentry and a copper wire no longer appear in a new world (2026-12-19; reported: a SecurityCraft Sentry and a Simple Radio Radio Wire seemed to fall from the sky when a world was made). The start-up scan that finds other mods' hand-thrown items makes one of every misc entity type in the overworld, at 0, 0, 0 and never added to the world, to see whether it is a thrown-item projectile, and then discarded it. `discard()` runs the entity's own `remove`, and two of the pack's entities drop what they were placed from there whatever the reason: SecurityCraft's sentry pops a sentry item (and its modules), Simple Radio's wire a copper wire. So every start of a server or a singleplayer world left one of each at 0, 0, 0; in a flat world that point is some sixty blocks above the ground near the spawn, and they fell. The scan now ends the entities it made without running their own removal code (marked removed, capabilities let go), so nothing a mod does when its entity leaves a world happens for an entity that was never in one. The scan finds the same items as before.
+
 ## [1.0.4] - 2026-12-09
 
 ### Added
