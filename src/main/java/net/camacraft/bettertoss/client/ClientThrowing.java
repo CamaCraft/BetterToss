@@ -178,10 +178,9 @@ public final class ClientThrowing
 
     /**
      * A charge is over: any click of its key still in vanilla's counter belongs to the hold that just ended. Holding
-     * a key makes the system repeat it, and each repeat is a click; a repeat that arrived in the same input batch as
-     * the release was still uncounted when the release threw, so the next tick's sweep read it as a fresh tap and
-     * dropped a second item (the owner, 2026-10-31: "it throws the item I charged but also counts as a second Q press
-     * and drops a second item. It doesn't happen every time"). Mouse buttons never repeat, but a use key on a key could.
+     * a key makes the system repeat it, and each repeat is a click; a repeat that arrives in the same input batch as
+     * the release is still uncounted when the release throws, so the next tick's sweep would read it as a fresh tap and
+     * drop a second item. Mouse buttons never repeat, but a use key bound to a keyboard key can.
      */
     private static void chargeEnded(Minecraft mc)
     {

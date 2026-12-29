@@ -36,8 +36,7 @@ import java.util.UUID;
  * Learns other mods' throwables from their own throws. Most of them extend a vanilla throwable item
  * class and are caught by {@link Throwables#isThrowable}'s class test, but some are a plain
  * {@code Item} whose use() throws a {@link ThrowableItemProjectile} the way vanilla throws an XP bottle
- * (Cardiac's life bottle: the owner, 2026-10-29, "I should be able to use better toss to throw the life
- * bottles"). When a right-click that Better Toss left alone throws, in that same tick, a
+ * (Cardiac's life bottle). When a right-click that Better Toss left alone throws, in that same tick, a
  * projectile owned by the player that shows the item used (a {@code ThrowableItemProjectile}, or another mod's
  * projectile that shows an item), and the player isn't
  * drawing the item (bows, spears and slingshots throw on release, later), the item is thrown that way:

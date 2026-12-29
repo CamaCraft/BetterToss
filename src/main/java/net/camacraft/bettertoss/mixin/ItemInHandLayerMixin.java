@@ -14,11 +14,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * (possibly nothing). Everything else about the layer - transforms, the off hand, other mods'
  * overrides - is untouched.
  */
-@Mixin(ItemInHandLayer.class)
+@Mixin(value = ItemInHandLayer.class, priority = 900)
 public abstract class ItemInHandLayerMixin
 {
     @Redirect(method = "render", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/LivingEntity;getMainHandItem()Lnet/minecraft/world/item/ItemStack;"))
+            target = "Lnet/minecraft/world/entity/LivingEntity;getMainHandItem()Lnet/minecraft/world/item/ItemStack;"), require = 0)
     private ItemStack bettertoss$caughtProjectileInHand(LivingEntity entity)
     {
         ItemStack caught = ClientCatchState.display(entity);

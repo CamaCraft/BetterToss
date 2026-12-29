@@ -32,11 +32,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Finds other mods' hand-thrown items at world start, before anyone throws one (the owner, 2026-10-31:
- * "I thought better toss would work with any thrown projectile by default? It seems like I keep finding
- * more things that need to be allowed to throw with better toss. now it's one of my backport mods that
- * adds the item ice_caves:ice_ball"). {@link ThrowableLearner} only learns such an item from its first
- * throw, so that throw was never charged.
+ * Finds other mods' hand-thrown items at world start, before anyone throws one. {@link ThrowableLearner}
+ * only learns such an item from its first throw, so that throw is never charged.
  *
  * <p>A thrown item is a {@link ThrowableItemProjectile} that shows the item it was (a snowball, an XP
  * bottle, IceCaves' ice ball). So every entity type of the misc category (where projectiles live) is
